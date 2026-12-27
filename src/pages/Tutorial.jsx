@@ -10,9 +10,9 @@ const VIDEO_LIST = [
     title: 'Professional Level Exam Walkthrough',
     description:
       'A quick look at how the Mock Reviewer PH CSC Professional Level mock exam works—covering its interface, categories, and key features across all 8 major subjects including Numerical Ability, Analytical Ability, and Verbal Ability.',
-    duration: '03:39',
+    duration: '00:24',
     thumbnail: '/tutorials/pro-thumbnail.png',
-    date: '2025-12-04',
+    date: '2026-12-27',
     url: '/tutorials/pro.mp4',
     level: 'Professional Level',
     examLink: '/exam/professional',
@@ -28,9 +28,9 @@ const VIDEO_LIST = [
     title: 'Sub-Professional Level Exam Walkthrough',
     description:
       'A quick look at how the Mock Reviewer PH CSC Sub-Professional Level mock exam works—covering its interface, categories, and key features across all 8 major subjects including Numerical Ability, Clerical Ability, and Verbal Ability.',
-    duration: '01:12',
+    duration: '00:25',
     thumbnail: '/tutorials/subpro-thumbnail.png',
-    date: '2025-12-04',
+    date: '2026-12-27',
     url: '/tutorials/subpro.mp4',
     level: 'Sub-Professional Level',
     examLink: '/exam/subprofessional',
@@ -46,9 +46,9 @@ const VIDEO_LIST = [
     title: 'Quick Practice Test Strategy',
     description:
       'Learn how to effectively use the quick practice test mode to sharpen test-taking strategies, question analysis, and pacing.',
-    duration: '01:45',
+    duration: '00:25',
     thumbnail: '/tutorials/practice-thumbnail.png',
-    date: '2025-12-04',
+    date: '2026-12-27',
     url: '/tutorials/practice.mp4',
     level: 'Practice Test',
     examLink: '/exam/practice',
@@ -123,7 +123,7 @@ function Tutorial() {
               />
             </div>
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
                 <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">
                   {selectedVideo.level}
@@ -163,7 +163,7 @@ function Tutorial() {
                   </div>
                   <Link
                     to={selectedVideo.examLink}
-                    className="inline-flex items-center justify-center px-4 py-2.5 bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white rounded-lg text-sm font-medium transition-colors w-fit"
+                    className="inline-flex items-center justify-center w-full sm:w-fit px-4 py-2.5 bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white rounded-lg text-sm font-medium transition-colors"
                   >
                     Start{' '}
                     {selectedVideo.id === 'practice'
@@ -178,7 +178,7 @@ function Tutorial() {
 
         {/* Right Column - Playlist */}
         <aside className="lg:w-1/3">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sticky top-20">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 lg:sticky lg:top-20">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
               Playlist ({VIDEO_LIST.length})
             </h3>
@@ -218,7 +218,7 @@ function Tutorial() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 dark:text-slate-400">Last Updated</span>
-                <span className="font-medium text-slate-900 dark:text-white">December 2025</span>
+                <span className="font-medium text-slate-900 dark:text-white">December 2026</span>
               </div>
             </div>
           </div>

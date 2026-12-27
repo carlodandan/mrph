@@ -51,7 +51,7 @@ function ResultCard({ result }) {
   const dashOffset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 md:p-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
@@ -169,11 +169,11 @@ function ResultCard({ result }) {
                   <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
                     {category}
                   </span>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                       {scores.correct}/{scores.total}
                     </span>
-                    <div className="w-32 bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                    <div className="flex-1 sm:flex-none sm:w-32 bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                       <div
                         className={`h-1.5 rounded-full ${
                           categoryPercentage >= 80
@@ -252,7 +252,7 @@ function ResultCard({ result }) {
                           </span>
                         )}
                       </div>
-                      <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
+                      <p className="text-sm font-medium text-slate-800 dark:text-slate-100 line-clamp-2 sm:truncate">
                         {question?.text}
                       </p>
                     </div>
@@ -287,7 +287,7 @@ function ResultCard({ result }) {
                             return (
                               <div
                                 key={option.id}
-                                className={`px-3 py-2.5 rounded-md border flex items-center gap-3 ${
+                                className={`px-3 py-2.5 rounded-md border flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-2.5 sm:gap-3 ${
                                   isCorrectAnswer
                                     ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800'
                                     : isUserAnswer && !isCorrectAnswer
@@ -306,7 +306,7 @@ function ResultCard({ result }) {
                                 >
                                   {letter}
                                 </span>
-                                <span className="flex-1 text-slate-800 dark:text-slate-100">
+                                <span className="flex-1 min-w-0 text-slate-800 dark:text-slate-100 break-words">
                                   {option.text}
                                 </span>
                                 {isUserAnswer && (

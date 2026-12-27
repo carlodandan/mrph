@@ -52,7 +52,7 @@ function Home() {
   ];
 
   const tabButtonClass = (tab) =>
-    `px-4 py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+    `px-3.5 sm:px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
       activeTab === tab
         ? 'border-sky-700 text-sky-700 dark:border-sky-400 dark:text-sky-400'
         : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -61,7 +61,7 @@ function Home() {
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6">
       {/* Hero Section */}
-      <section className="py-12 sm:py-16 border-b border-slate-200 dark:border-slate-800">
+      <section className="py-8 sm:py-14 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-3">
             Philippine Civil Service Examination
@@ -138,7 +138,7 @@ function Home() {
           </button>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-8">
           {activeTab === 'about' && (
             <div>
               <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-3">

@@ -83,7 +83,7 @@ const PrivacyPolicy = () => {
               5. Contact Information
             </h2>
             <p>If you have questions about this Privacy Policy, contact us at:</p>
-            <div className="mt-2 p-4 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg text-sm">
+            <div className="mt-2 p-4 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg text-sm break-words">
               <p>
                 <strong className="text-slate-900 dark:text-white">Email:</strong>{' '}
                 carlodandan.personal@proton.me

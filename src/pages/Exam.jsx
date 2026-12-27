@@ -379,31 +379,31 @@ function Exam() {
   const isLowTime = timeRemaining < 300;
 
   return (
-    <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <main className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-6 mb-5 sm:mb-6 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Back to Home</span>
           </button>
 
-          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+          <span className="hidden sm:inline text-slate-300 dark:text-slate-700" aria-hidden="true">
             /
           </span>
 
-          <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+          <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate">
             {seoMeta.heading}
           </h1>
         </div>
 
         {/* Timer */}
         <div
-          className={`inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-lg border tabular-nums ${
+          className={`inline-flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto px-3.5 py-2 rounded-lg border tabular-nums ${
             isLowTime
               ? 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-900 dark:text-red-300'
               : 'bg-white border-slate-200 text-slate-900 dark:bg-slate-900 dark:border-slate-800 dark:text-white'
@@ -434,13 +434,13 @@ function Exam() {
         {/* Right Column - Controls & Progress */}
         <div className="lg:w-1/3 space-y-5">
           {/* Navigation & Submit */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={handlePrevQuestion}
                 disabled={currentQuestion === 0}
-                className={`px-3.5 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
+                className={`min-h-[44px] px-3.5 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
                   currentQuestion === 0
                     ? 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed'
                     : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'
@@ -453,7 +453,7 @@ function Exam() {
                 type="button"
                 onClick={handleNextQuestion}
                 disabled={currentQuestion === questions.length - 1}
-                className={`px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`min-h-[44px] px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   currentQuestion === questions.length - 1
                     ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed'
                     : 'bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white cursor-pointer'
@@ -470,7 +470,7 @@ function Exam() {
                   handleSubmitExam();
                 }
               }}
-              className="w-full px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
+              className="w-full min-h-[44px] px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
             >
               Submit Exam
             </button>
@@ -561,7 +561,7 @@ function Exam() {
           </div>
         </div>
 
-        <div className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5">
+        <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-1.5 max-h-60 sm:max-h-none overflow-y-auto pr-0.5">
           {questions.map((q, index) => {
             const isAnswered = Boolean(answers[q.id]);
             const isCurrent = index === currentQuestion;
@@ -574,7 +574,7 @@ function Exam() {
                   setCurrentQuestion(index);
                   saveProgress(timeRemaining, questions, answers, index);
                 }}
-                className={`h-9 rounded-md text-xs font-medium tabular-nums transition-colors cursor-pointer ${
+                className={`h-10 sm:h-9 rounded-md text-xs font-medium tabular-nums transition-colors cursor-pointer ${
                   isCurrent
                     ? 'bg-sky-700 dark:bg-sky-500 text-white dark:text-slate-950 font-semibold'
                     : isAnswered

@@ -52,7 +52,7 @@ function QuestionCard({
       <div
         {...rest}
         tabIndex={-1}
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 fade-in focus:outline-none"
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 md:p-8 fade-in focus:outline-none"
       >
         {/* Progress Bar */}
         <div className="mb-6">
@@ -130,8 +130,8 @@ function QuestionCard({
         )}
 
         {/* Question Text */}
-        <div className="mb-7">
-          <div className="text-slate-900 dark:text-slate-50 text-base sm:text-lg leading-relaxed whitespace-pre-line font-normal">
+        <div className="mb-6 sm:mb-7 overflow-x-auto">
+          <div className="text-slate-900 dark:text-slate-50 text-base sm:text-lg leading-relaxed whitespace-pre-line font-normal break-words">
             {containsLatex(question.text)
               ? renderTextWithLatex(question.text)
               : question.text}
@@ -139,7 +139,7 @@ function QuestionCard({
         </div>
 
         {/* Options */}
-        <div className="space-y-2.5 mb-7" role="radiogroup" aria-label="Answer choices">
+        <div className="space-y-2.5 mb-6 sm:mb-7" role="radiogroup" aria-label="Answer choices">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
             Select your answer
           </p>
@@ -153,13 +153,13 @@ function QuestionCard({
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => handleAnswerSelect(option.id)}
-                  className={`w-full p-3.5 rounded-lg border text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
+                  className={`w-full min-h-[48px] p-3 sm:p-3.5 rounded-lg border text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
                     isSelected
                       ? 'border-sky-700 bg-sky-50/80 dark:border-sky-500 dark:bg-sky-950/40'
                       : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60'
                   }`}
                 >
-                  <div className="flex items-start gap-3.5">
+                  <div className="flex items-start gap-3">
                     <span
                       className={`w-7 h-7 shrink-0 flex items-center justify-center rounded-md text-xs font-semibold transition-colors ${
                         isSelected
@@ -169,7 +169,7 @@ function QuestionCard({
                     >
                       {getLetter(index)}
                     </span>
-                    <div className="flex-1 pt-0.5 text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">
+                    <div className="flex-1 min-w-0 pt-0.5 text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed break-words overflow-x-auto">
                       {containsLatex(option.text)
                         ? renderTextWithLatex(option.text)
                         : option.text}
