@@ -1,65 +1,65 @@
-import React from 'react';
-import { FaGithub } from "react-icons/fa6";
-import { SiKofi } from "react-icons/si";
-import { Link } from 'react-router-dom'
+import { FaGithub } from 'react-icons/fa6';
+import { SiKofi } from 'react-icons/si';
+import { Link } from 'react-router-dom';
 
 function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="py-2 border-t border-gray-200">
-      <div className="container mx-auto px-4">
-        <div className="text-center text-gray-600 dark:text-gray-200">
-          <p className="mb-4">
-            This is an unofficial mock exam / reviewer tool. Always refer to the official 
-            Civil Service Commission website for the most accurate information.
+    <footer className="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <div className="flex flex-col items-center text-center gap-4">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+            Unofficial mock exam and reviewer tool. Always refer to the official Civil Service Commission website for authoritative announcements and guidelines.
           </p>
-          
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mb-4">
-            <a 
-              href="https://github.com/carlodandan/mrph" 
-              target="_blank" 
+
+          <div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-2 text-sm">
+            <a
+              href="https://github.com/carlodandan/mrph"
+              target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-gray-700 dark:text-gray-200 hover:text-blue-600 transition-colors"
+              className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
-              <FaGithub className="w-4 h-4" />
-              <span>View Source on GitHub</span>
-            </a>
-            
-            <span className="hidden sm:block text-gray-400">• </span>
-            
-            <a 
-              href="https://ko-fi.com/L4L23X7F6" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-gray-700 dark:text-gray-200 hover:text-red-600 transition-colors"
-            >
-              <SiKofi className="w-4 h-4" />
-              <span>Buy me a coffee</span>
+              <FaGithub className="w-4 h-4" aria-hidden="true" />
+              <span>GitHub</span>
             </a>
 
-            <span className="hidden sm:block text-gray-400">• </span>
+            <a
+              href="https://ko-fi.com/L4L23X7F6"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              <SiKofi className="w-4 h-4" aria-hidden="true" />
+              <span>Support on Ko-fi</span>
+            </a>
 
-            <Link 
-                to="/privacy" 
-                className="text-blue-600 hover:text-blue-800 hover:underline"
-              >
-                Privacy Policy
+            <Link
+              to="/privacy"
+              className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              Privacy Policy
             </Link>
-            
-            <span className="hidden sm:block text-gray-400">• </span>
 
-            <Link 
-                to="/terms" 
-                className="text-blue-600 hover:text-blue-800 hover:underline"
-              >
-                Terms of Use
+            <Link
+              to="/terms"
+              className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              Terms of Use
             </Link>
           </div>
-          
-          <p className="text-sm text-gray-500 dark:text-gray-100">
-            © {currentYear} Mock Reviewer PH. All Rights Reserved. 
-            <span className="font-medium ml-1 hover:text-blue-600 transition-colors"><a href="https://github.com/carlodandan" target="_blank" rel="noopener noreferrer"> Carlo Dandan</a></span>
+
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            © {currentYear} Mock Reviewer PH. Built by{' '}
+            <a
+              href="https://github.com/carlodandan"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-slate-700 dark:text-slate-200 hover:underline"
+            >
+              Carlo Dandan
+            </a>
+            .
           </p>
         </div>
       </div>

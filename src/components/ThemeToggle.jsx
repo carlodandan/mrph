@@ -1,27 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Sun, Moon } from 'lucide-react';
 
 const ThemeToggle = () => {
   const [isDarkMode, setIsDarkMode] = useState(false);
-
-  // Initialize theme on component mount
-  useEffect(() => {
-    // Check localStorage for saved preference
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-      enableDarkMode();
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    if (isDarkMode) {
-      disableDarkMode();
-    } else {
-      enableDarkMode();
-    }
-  };
 
   const enableDarkMode = () => {
     document.documentElement.classList.add('dark');
@@ -35,16 +16,36 @@ const ThemeToggle = () => {
     setIsDarkMode(false);
   };
 
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+      document.documentElement.classList.add('dark');
+      setIsDarkMode(true);
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    if (isDarkMode) {
+      disableDarkMode();
+    } else {
+      enableDarkMode();
+    }
+  };
+
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
+      className="inline-flex items-center justify-center w-9 h-9 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
       aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       {isDarkMode ? (
-        <Sun className="w-4 h-4 text-yellow-500" />
+        <Sun className="w-4 h-4" aria-hidden="true" />
       ) : (
-        <Moon className="w-4 h-4 text-gray-700 dark:text-gray-200" />
+        <Moon className="w-4 h-4" aria-hidden="true" />
       )}
     </button>
   );

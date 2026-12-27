@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Brain, Users, Clock, Shield, ArrowRight, Star } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import ExamSelection from '../components/ExamSelection';
 
 function Home() {
@@ -8,137 +8,156 @@ function Home() {
 
   const features = [
     {
-      icon: <Brain className="w-6 h-6" />,
-      title: "Mock Exam / Reviewer",
-      description: "Get a proper questions with explanations from from different sources."
+      title: 'Detailed Explanations',
+      description: 'Review every question with answer keys and explanations after each mock exam.'
     },
     {
-      icon: <Users className="w-6 h-6" />,
-      title: "Adaptive Learning",
-      description: "Questions adjust to your skill level for optimal preparation"
+      title: 'Official Coverage',
+      description: 'Structured around Civil Service Commission exam categories for both levels.'
     },
     {
-      icon: <Clock className="w-6 h-6" />,
-      title: "Time Management",
-      description: "Practice with realistic time constraints and tracking"
+      title: 'Timed Simulation',
+      description: 'Practice under realistic exam time limits with live progress tracking.'
     },
     {
-      icon: <Shield className="w-6 h-6" />,
-      title: "Official Syllabus",
-      description: "Based on actual Civil Service Commission exam coverage"
+      title: 'Private & Local',
+      description: 'No account required. Exam progress and results stay on your own device.'
     }
   ];
 
   const tips = [
-    "Review basic grammar and vocabulary daily",
-    "Practice mathematical operations without calculator",
-    "Study Philippine Constitution and government structure",
-    "Take timed practice tests regularly",
-    "Focus on weakest areas"
+    'Review basic grammar, reading comprehension, and vocabulary daily.',
+    'Practice numerical operations and word problems without a calculator.',
+    'Study the Philippine Constitution, RA 6713, and general information topics.',
+    'Take full timed practice tests regularly to build exam pacing.',
+    'Use your post-exam category breakdown to focus on weaker areas.'
   ];
 
+  const requirements = [
+    'Filipino citizen',
+    'At least 18 years old at the time of filing',
+    'Of good moral character',
+    'No conviction of any offense involving moral turpitude',
+    'Not dishonorably discharged from military service or dismissed for cause from civilian position'
+  ];
+
+  const tabButtonClass = (tab) =>
+    `px-4 py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+      activeTab === tab
+        ? 'border-sky-700 text-sky-700 dark:border-sky-400 dark:text-sky-400'
+        : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+    }`;
+
   return (
-    <div className="container mx-auto px-4 py-4">
+    <main className="max-w-6xl mx-auto px-4 sm:px-6">
       {/* Hero Section */}
-      <div className="text-center mb-6 pt-4">
-        <div className="inline-flex items-center px-4 py-2 bg-linear-to-r from-blue-100 to-purple-100 rounded-full mb-4">
-          <Star className="w-4 h-4 text-yellow-500 mr-2" />
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-950">Philippine Civil Service Examination</span>
-        </div>
-        
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4">
-          Master the Civil Service Exam with{' '}
-          <span className="bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            Mock Reviewer PH
-          </span>
-        </h1>
-        
-        <p className="text-lg text-gray-600 dark:text-gray-200 max-w-3xl mx-auto mb-8">
-          Prepare smarter with personalized mock tests and detailed explanations for both Professional and Sub-Professional levels.
-        </p>
+      <section className="py-12 sm:py-16 border-b border-slate-200 dark:border-slate-800">
+        <div className="max-w-3xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-3">
+            Philippine Civil Service Examination
+          </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-          <a 
-            href="#exams" 
-            className="px-8 py-4 bg-linear-to-r from-blue-500 to-purple-500 text-white rounded-xl font-semibold text-lg hover:from-blue-600 hover:to-purple-600 transition-all shadow-lg hover:shadow-xl flex items-center justify-center"
-          >
-            Start Free Mock Examination
-            <ArrowRight className="ml-2 w-5 h-5" />
-          </a>
-          <Link 
-            to="/tutorial"
-            className="px-8 py-4 bg-white dark:bg-gray-950 text-gray-800 dark:text-white rounded-xl font-semibold text-lg border-2 border-gray-300 hover:bg-gray-50 hover:dark:bg-gray-500 transition-all text-center"
-          >
-            Watch Tutorial
-          </Link>
-        </div>
-      </div>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-4 leading-tight">
+            Prepare for the Civil Service Exam with focused mock tests.
+          </h1>
 
-      {/* Features */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {features.map((feature, index) => (
-          <div 
-            key={index}
-            className="bg-white dark:bg-gray-950 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all border border-gray-100"
-          >
-            <div className="p-3 bg-linear-to-br from-blue-100 to-purple-100 rounded-xl w-fit mb-4">
-              <div className="text-blue-600">
-                {feature.icon}
-              </div>
-            </div>
-            <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-2">{feature.title}</h3>
-            <p className="text-gray-600 dark:text-gray-200">{feature.description}</p>
+          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-8">
+            Practice with timed Professional, Sub-Professional, and quick review sessions—complete with category scoring, LaTeX math formatting, and answer explanations.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <a
+              href="#exams"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white rounded-lg text-sm font-medium transition-colors"
+            >
+              <span>Start Free Mock Exam</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <Link
+              to="/tutorial"
+              className="inline-flex items-center justify-center px-5 py-3 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              Watch Tutorials
+            </Link>
           </div>
-        ))}
+        </div>
+
+        {/* Plain Feature Strip */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12 pt-8 border-t border-slate-200/80 dark:border-slate-800/80">
+          {features.map((feature) => (
+            <div key={feature.title}>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
+                {feature.title}
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                {feature.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Exam Selection */}
+      <div id="exams" className="scroll-mt-20 border-b border-slate-200 dark:border-slate-800">
+        <ExamSelection />
       </div>
 
-      {/* Tabs Section */}
-      <div className="mb-16">
-        <div className="flex border-b border-gray-200 mb-4">
+      {/* Exam Guide Tabs */}
+      <section className="py-10">
+        <div className="flex border-b border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto">
           <button
-            className={`px-6 py-3 font-medium text-lg ${activeTab === 'about' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 dark:text-gray-100'}`}
+            type="button"
+            className={tabButtonClass('about')}
             onClick={() => setActiveTab('about')}
           >
             About the Exam
           </button>
           <button
-            className={`px-6 py-3 font-medium text-lg ${activeTab === 'tips' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 dark:text-gray-100'}`}
+            type="button"
+            className={tabButtonClass('tips')}
             onClick={() => setActiveTab('tips')}
           >
             Study Tips
           </button>
           <button
-            className={`px-6 py-3 font-medium text-lg ${activeTab === 'requirements' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 dark:text-gray-100'}`}
+            type="button"
+            className={tabButtonClass('requirements')}
             onClick={() => setActiveTab('requirements')}
           >
             Requirements
           </button>
         </div>
 
-        <div className="bg-white dark:bg-gray-950 rounded-2xl p-8 shadow-lg">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8">
           {activeTab === 'about' && (
             <div>
-              <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">About the Civil Service Exam</h3>
-              <p className="text-gray-700 dark:text-gray-200 mb-4">
-                The Civil Service Examination (CSE) is conducted by the Philippine Civil Service Commission (CSC) to determine the fitness of individuals who want to enter government service.
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-3">
+                About the Civil Service Exam
+              </h3>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-6 max-w-3xl">
+                The Civil Service Examination (CSE) is conducted by the Philippine Civil Service Commission (CSC) to determine eligibility for appointment to government service positions.
               </p>
-              <div className="grid md:grid-cols-2 gap-6 mt-6">
-                <div className="p-4 bg-blue-50 dark:bg-gray-900 rounded-xl">
-                  <h4 className="font-bold text-gray-800 dark:text-white mb-2">Professional Level</h4>
-                  <ul className="text-gray-700 dark:text-gray-200 space-y-2">
-                    <li>• For college graduates</li>
-                    <li>• 170 multiple-choice items</li>
-                    <li>• 3.5 hours duration</li>
-                    <li>• Higher salary grade eligibility</li>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="p-5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                  <h4 className="font-semibold text-slate-900 dark:text-white mb-2">
+                    Professional Level
+                  </h4>
+                  <ul className="text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
+                    <li>For college graduates</li>
+                    <li>170 multiple-choice items</li>
+                    <li>3.5 hours duration</li>
+                    <li>Eligibility for first- and second-level positions</li>
                   </ul>
                 </div>
-                <div className="p-4 bg-green-50 dark:bg-gray-900 rounded-xl">
-                  <h4 className="font-bold text-gray-800 dark:text-white mb-2">Sub-Professional Level</h4>
-                  <ul className="text-gray-700 dark:text-gray-200 space-y-2">
-                    <li>• For non-college graduates</li>
-                    <li>• 165 multiple-choice items</li>
-                    <li>• 2.5 hours duration</li>
-                    <li>• Entry-level government positions</li>
+                <div className="p-5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                  <h4 className="font-semibold text-slate-900 dark:text-white mb-2">
+                    Sub-Professional Level
+                  </h4>
+                  <ul className="text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
+                    <li>For non-college graduates</li>
+                    <li>165 multiple-choice items</li>
+                    <li>2.5 hours duration</li>
+                    <li>Eligibility for first-level clerical and custodial positions</li>
                   </ul>
                 </div>
               </div>
@@ -147,55 +166,37 @@ function Home() {
 
           {activeTab === 'tips' && (
             <div>
-              <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Effective Study Tips</h3>
-              <div className="space-y-4">
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-5">
+                Effective Study Tips
+              </h3>
+              <ol className="space-y-3 max-w-2xl">
                 {tips.map((tip, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <div className="p-2 bg-linear-to-r from-blue-500 to-purple-500 rounded-lg">
-                      <span className="text-white font-bold">{index + 1}</span>
-                    </div>
-                    <p className="text-gray-700 dark:text-gray-200 pt-1">{tip}</p>
-                  </div>
+                  <li key={index} className="flex items-baseline gap-3 text-sm sm:text-base text-slate-700 dark:text-slate-300">
+                    <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums w-5 shrink-0">
+                      0{index + 1}
+                    </span>
+                    <span>{tip}</span>
+                  </li>
                 ))}
-              </div>
+              </ol>
             </div>
           )}
 
           {activeTab === 'requirements' && (
             <div>
-              <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">Examination Requirements</h3>
-              <ul className="space-y-3 text-gray-700 dark:text-gray-200">
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-blue-50 dark:bg-gray-900 rounded-full mr-3"></div>
-                  Filipino citizen
-                </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-blue-50 dark:bg-gray-900 rounded-full mr-3"></div>
-                  At least 18 years old
-                </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-blue-50 dark:bg-gray-900 rounded-full mr-3"></div>
-                  Of good moral character
-                </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-blue-50 dark:bg-gray-900 rounded-full mr-3"></div>
-                  No criminal record
-                </li>
-                <li className="flex items-center">
-                  <div className="w-2 h-2 bg-blue-50 dark:bg-gray-900 rounded-full mr-3"></div>
-                  Not removed from service for cause
-                </li>
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-4">
+                General Examination Requirements
+              </h3>
+              <ul className="space-y-2 text-sm sm:text-base text-slate-700 dark:text-slate-300 list-disc pl-5 max-w-2xl">
+                {requirements.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
               </ul>
             </div>
           )}
         </div>
-      </div>
-
-      {/* Exam Selection */}
-      <div id="exams" className="scroll-mt-16">
-        <ExamSelection />
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 

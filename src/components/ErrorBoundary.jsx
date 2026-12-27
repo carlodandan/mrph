@@ -1,5 +1,4 @@
 import { Component } from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -23,38 +22,31 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-linear-to-br from-red-50 to-orange-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-950 rounded-2xl shadow-2xl p-8 max-w-md w-full">
-            <div className="text-center">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
-                <AlertTriangle className="w-8 h-8 text-red-600" />
-              </div>
-              
-              <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">Something went wrong</h2>
-              <p className="text-gray-600 dark:text-gray-200 mb-6">
-                An unexpected error occurred. Please try refreshing the page.
-              </p>
-              
-              <div className="bg-gray-50 rounded-xl p-4 mb-6">
-                <p className="text-sm text-gray-700 dark:text-gray-200 font-mono wrap-break-words">
-                  {this.state.error?.message || 'Unknown error'}
-                </p>
-              </div>
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 max-w-md w-full text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-red-600 dark:text-red-400 mb-2">
+              Application Error
+            </p>
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+              Something went wrong
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+              An unexpected error occurred. Try reloading the application.
+            </p>
 
-              <div className="space-y-3">
-                <button
-                  onClick={this.handleReset}
-                  className="w-full py-3 bg-linear-to-r from-blue-500 to-purple-500 text-white rounded-xl font-semibold hover:from-blue-600 hover:to-purple-600 transition-all flex items-center justify-center"
-                >
-                  <RefreshCw className="w-5 h-5 mr-2" />
-                  Restart Application
-                </button>
-              </div>
-
-              <p className="mt-6 text-xs text-gray-500 dark:text-gray-100">
-                If the problem persists, please contact support.
+            <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-3 mb-6 text-left">
+              <p className="text-xs text-slate-700 dark:text-slate-300 font-mono break-words">
+                {this.state.error?.message || 'Unknown error'}
               </p>
             </div>
+
+            <button
+              type="button"
+              onClick={this.handleReset}
+              className="w-full py-2.5 px-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-lg text-sm font-medium hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              Restart Application
+            </button>
           </div>
         </div>
       );

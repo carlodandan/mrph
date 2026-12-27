@@ -1,120 +1,193 @@
-import { Trophy, Target, Clock, BarChart3, CheckCircle, XCircle, Info, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 
 function ResultCard({ result }) {
   const [expandedQuestions, setExpandedQuestions] = useState({});
 
-  const getScoreColor = (percentage) => {
-    if (percentage >= 80) return 'text-green-600 dark:text-green-900';
-    if (percentage >= 60) return 'text-yellow-600 dark:text-gray-900';
-    return 'text-red-600';
+  const percentage = Math.round((result.score / result.totalQuestions) * 100);
+  const hasEvaluations = result.evaluations && result.evaluations.length > 0;
+  const allExpanded =
+    hasEvaluations &&
+    result.evaluations.every((evalItem, index) => expandedQuestions[evalItem.questionId || index]);
+
+  const getScoreTextColor = (pct) => {
+    if (pct >= 80) return 'text-emerald-700 dark:text-emerald-400';
+    if (pct >= 60) return 'text-amber-700 dark:text-amber-400';
+    return 'text-red-700 dark:text-red-400';
   };
 
-  const getScoreBgColor = (percentage) => {
-    if (percentage >= 80) return 'bg-green-100 dark:bg-gray-900';
-    if (percentage >= 60) return 'bg-yellow-100 dark:bg-gray-900';
-    return 'bg-red-100';
+  const getScoreStrokeColor = (pct) => {
+    if (pct >= 80) return '#059669';
+    if (pct >= 60) return '#d97706';
+    return '#dc2626';
+  };
+
+  const getExamLabel = (examType) => {
+    if (examType === 'professional') return 'Professional Level';
+    if (examType === 'subprofessional') return 'Sub-Professional Level';
+    return 'Quick Practice';
   };
 
   const toggleQuestion = (questionId) => {
-    setExpandedQuestions(prev => ({
+    setExpandedQuestions((prev) => ({
       ...prev,
       [questionId]: !prev[questionId]
     }));
   };
 
-  const percentage = Math.round((result.score / result.totalQuestions) * 100);
+  const toggleAllQuestions = () => {
+    if (allExpanded) {
+      setExpandedQuestions({});
+    } else {
+      const all = result.evaluations.reduce((acc, evalItem, index) => {
+        acc[evalItem.questionId || index] = true;
+        return acc;
+      }, {});
+      setExpandedQuestions(all);
+    }
+  };
 
-  // Check if evaluations exist in the result
-  const hasEvaluations = result.evaluations && result.evaluations.length > 0;
+  const circumference = 2 * Math.PI * 42;
+  const dashOffset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="bg-linear-to-br from-white to-blue-50 dark:from-gray-950 dark:to-gray-800 rounded-2xl shadow-xl p-6 md:p-8 border border-gray-200">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center space-x-3">
-          <div className="p-3 bg-linear-to-r from-blue-500 to-purple-500 rounded-xl">
-            <Trophy className="w-6 h-6 text-white" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Examination Summary
+          </p>
+          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
+            {getExamLabel(result.examType)}
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Completed on {new Date(result.date).toLocaleDateString()}
+          </p>
+        </div>
+
+        <span
+          className={`inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-md text-xs font-semibold ${
+            percentage >= 80
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900'
+              : percentage >= 60
+              ? 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900'
+              : 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-900'
+          }`}
+        >
+          {percentage >= 80 ? 'Passing Rate (80%+)' : percentage >= 60 ? 'Fair Performance' : 'Needs Review'}
+        </span>
+      </div>
+
+      {/* Score Overview */}
+      <div className="grid md:grid-cols-3 gap-6 items-center mb-8">
+        <div className="flex justify-center">
+          <div className="relative w-40 h-40">
+            <svg className="w-40 h-40 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+              <circle
+                cx="50"
+                cy="50"
+                r="42"
+                fill="none"
+                className="stroke-slate-200 dark:stroke-slate-800"
+                strokeWidth="7"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="42"
+                fill="none"
+                stroke={getScoreStrokeColor(percentage)}
+                strokeWidth="7"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={dashOffset}
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className={`text-3xl font-bold tabular-nums ${getScoreTextColor(percentage)}`}>
+                {percentage}%
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Overall Score</span>
+            </div>
           </div>
-          <div>
-            <h3 className="text-lg font-bold text-gray-800 dark:text-white">Exam Results</h3>
-            <p className="text-gray-600 dark:text-gray-200">
-              {result.examType === 'professional' ? 'Professional' : 'Sub-Professional'} Level • {new Date(result.date).toLocaleDateString()}
+        </div>
+
+        <div className="md:col-span-2 grid grid-cols-2 gap-3">
+          <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Correct Answers</p>
+            <p className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
+              {result.score}
+            </p>
+          </div>
+          <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Total Items</p>
+            <p className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
+              {result.totalQuestions}
+            </p>
+          </div>
+          <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Time Taken</p>
+            <p className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
+              {result.timeTaken}
+            </p>
+          </div>
+          <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Answered</p>
+            <p className="text-2xl font-semibold text-slate-900 dark:text-white tabular-nums">
+              {result.answersCount || 0}/{result.totalQuestions}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Score Circle */}
-      <div className="flex justify-center mb-8">
-        <div className="relative">
-          <svg className="w-48 h-48" viewBox="0 0 100 100">
-            {/* Background circle */}
-            <circle
-              cx="50"
-              cy="50"
-              r="45"
-              fill="none"
-              stroke="#e5e7eb"
-              strokeWidth="8"
-            />
-            {/* Progress circle */}
-            <circle
-              cx="50"
-              cy="50"
-              r="45"
-              fill="none"
-              stroke="url(#linear)"
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray={`${percentage * 2.83} 283`}
-              transform="rotate(-90 50 50)"
-            />
-            <defs>
-              <linearlinear id="linear" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#3b82f6" />
-                <stop offset="100%" stopColor="#8b5cf6" />
-              </linearlinear>
-            </defs>
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className={`text-2xl font-bold ${getScoreColor(percentage)}`}>
-              {percentage}%
-            </span>
-            <span className="text-gray-600 dark:text-gray-200">Score</span>
-          </div>
-        </div>
+      {/* Verdict */}
+      <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 mb-8">
+        <p className="text-sm text-slate-700 dark:text-slate-300">
+          {percentage >= 80
+            ? 'Strong performance. You are on track for the Civil Service Examination passing threshold.'
+            : percentage >= 60
+            ? 'Solid effort. Review the missed items below to strengthen your weaker categories.'
+            : 'Needs further review. Focus on core concepts in the lower-scoring categories and try another timed set.'}
+        </p>
       </div>
 
-      {/* Stats Grid */}
+      {/* Category Performance */}
       {result.categoryScores && (
-        <div className="mb-6">
-          <h4 className="text-lg font-semibold text-gray-800 dark:text-white mb-3">Category Performance</h4>
+        <div className="mb-8">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+            Category Performance
+          </h3>
           <div className="space-y-3">
             {Object.entries(result.categoryScores).map(([category, scores]) => {
               const categoryPercentage = Math.round((scores.correct / scores.total) * 100);
               return (
-                <div key={category} className="flex items-center justify-between">
-                  <span className="text-gray-700 dark:text-gray-200">{category}</span>
-                  <div className="flex items-center space-x-3">
-                    <span className="text-sm text-gray-600 dark:text-gray-200">
+                <div
+                  key={category}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-800/80 last:border-b-0"
+                >
+                  <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    {category}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       {scores.correct}/{scores.total}
                     </span>
-                    <div className="w-32 bg-gray-200 rounded-full h-2">
-                      <div 
-                        className={`h-2 rounded-full ${
-                          categoryPercentage >= 80 ? 'bg-green-50 dark:bg-gray-900' :
-                          categoryPercentage >= 60 ? 'bg-yellow-500' :
-                          'bg-red-500'
+                    <div className="w-32 bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                      <div
+                        className={`h-1.5 rounded-full ${
+                          categoryPercentage >= 80
+                            ? 'bg-emerald-600 dark:bg-emerald-500'
+                            : categoryPercentage >= 60
+                            ? 'bg-amber-500'
+                            : 'bg-red-600 dark:bg-red-500'
                         }`}
                         style={{ width: `${categoryPercentage}%` }}
-                      ></div>
+                      />
                     </div>
-                    <span className={`text-sm font-medium w-12 ${
-                      categoryPercentage >= 80 ? 'text-green-600' :
-                      categoryPercentage >= 60 ? 'text-yellow-600' :
-                      'text-red-600'
-                    }`}>
+                    <span
+                      className={`text-xs font-semibold tabular-nums w-10 text-right ${getScoreTextColor(categoryPercentage)}`}
+                    >
                       {categoryPercentage}%
                     </span>
                   </div>
@@ -125,204 +198,143 @@ function ResultCard({ result }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-white dark:bg-gray-950 p-2 rounded-xl border border-gray-200">
-          <div className="flex items-center space-x-3">
-            <Target className="w-5 h-5 text-blue-600" />
-            <div>
-              <p className="text-sm text-gray-600 dark:text-gray-200">Correct</p>
-              <p className="text-2xl font-bold text-gray-800 dark:text-white">{result.score}</p>
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-white dark:bg-gray-950 p-2 rounded-xl border border-gray-200">
-          <div className="flex items-center space-x-3">
-            <BarChart3 className="w-5 h-5 text-purple-600" />
-            <div>
-              <p className="text-sm text-gray-600 dark:text-gray-200">Total</p>
-              <p className="text-2xl font-bold text-gray-800 dark:text-white">{result.totalQuestions}</p>
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-white dark:bg-gray-950 p-2 rounded-xl border border-gray-200">
-          <div className="flex items-center space-x-3">
-            <Clock className="w-5 h-5 text-green-600" />
-            <div>
-              <p className="text-sm text-gray-600 dark:text-gray-200">Time</p>
-              <p className="text-2xl font-bold text-gray-800 dark:text-white">{result.timeTaken}</p>
-            </div>
-          </div>
-        </div>
-        
-        <div className="bg-white dark:bg-gray-950 p-2 rounded-xl border border-gray-200">
-          <div className="flex items-center space-x-3">
-            <Info className="w-5 h-5 text-yellow-600" />
-            <div>
-              <p className="text-sm text-gray-600 dark:text-gray-200">Answered</p>
-              <p className="text-lg font-bold text-gray-800 dark:text-white">{result.answersCount || 0}/{result.totalQuestions}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Performance Summary */}
-      <div className="mb-8">
-        <h4 className="text-lg font-semibold text-gray-800 dark:text-white mb-3">Performance Summary</h4>
-        <div className={`p-4 rounded-xl ${getScoreBgColor(percentage)}`}>
-          <p className="text-gray-700 dark:text-gray-950">
-            {percentage >= 80 
-              ? "Excellent! You're well-prepared for the actual Civil Service Exam."
-              : percentage >= 60
-              ? "Good effort! Review the areas where you struggled."
-              : "Needs improvement. Focus on studying key concepts and practice more."
-            }
-          </p>
-        </div>
-      </div>
-
       {/* Question Review Section */}
       {hasEvaluations && (
         <div className="mb-8">
-          <h4 className="text-lg font-semibold text-gray-800 dark:text-white mb-3">Question Review</h4>
-          <div className="space-y-4">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Question Review
+            </h3>
+            <button
+              type="button"
+              onClick={toggleAllQuestions}
+              className="text-xs font-medium text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
+            >
+              {allExpanded ? 'Collapse All' : 'Expand All'}
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
             {result.evaluations.map((evaluation, index) => {
-              const isExpanded = expandedQuestions[evaluation.questionId || index];
+              const key = evaluation.questionId || index;
+              const isExpanded = !!expandedQuestions[key];
               const isCorrect = evaluation.isCorrect;
               const question = evaluation.question;
-              
+
               return (
-                <div key={evaluation.questionId || index} className="bg-white dark:bg-gray-950 rounded-xl border border-gray-200 overflow-hidden">
+                <div
+                  key={key}
+                  className="bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden"
+                >
                   <button
-                    onClick={() => toggleQuestion(evaluation.questionId || index)}
-                    className="w-full p-4 flex items-center justify-between hover:bg-gray-50 hover:dark:bg-gray-700 transition-colors"
+                    type="button"
+                    onClick={() => toggleQuestion(key)}
+                    aria-expanded={isExpanded}
+                    className="w-full px-4 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center space-x-3">
-                      {isCorrect ? (
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                      ) : (
-                        <XCircle className="w-5 h-5 text-red-600" />
-                      )}
-                      <div className="text-left">
-                        <span className="font-medium text-gray-800 dark:text-white">
-                          Question {index + 1}: {question?.text?.substring(0, 60)}...
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                          Q{index + 1}
                         </span>
-                        <div className="flex items-center space-x-2 mt-1">
-                          <span className={`text-sm px-2 py-0.5 rounded-full ${
-                            isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                          }`}>
-                            {isCorrect ? 'Correct' : 'Incorrect'}
+                        <span
+                          className={`text-xs font-medium px-2 py-0.5 rounded ${
+                            isCorrect
+                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                              : 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300'
+                          }`}
+                        >
+                          {isCorrect ? 'Correct' : 'Incorrect'}
+                        </span>
+                        {question?.category && (
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
+                            {question.category}
                           </span>
-                          {question?.category && (
-                            <span className="text-sm text-gray-500 dark:text-gray-100">
-                              {question.category}
-                            </span>
-                          )}
-                        </div>
+                        )}
                       </div>
+                      <p className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
+                        {question?.text}
+                      </p>
                     </div>
                     {isExpanded ? (
-                      <ChevronUp className="w-5 h-5 text-gray-500 dark:text-gray-100" />
+                      <ChevronUp className="w-4 h-4 shrink-0 text-slate-400" aria-hidden="true" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-gray-500 dark:text-gray-100" />
+                      <ChevronDown className="w-4 h-4 shrink-0 text-slate-400" aria-hidden="true" />
                     )}
                   </button>
-                  
+
                   {isExpanded && (
-                    <div className="p-4 border-t border-gray-200 bg-gray-50 dark:bg-gray-950">
-                      <div className="space-y-4">
-                        {/* Question */}
-                        <div>
-                          <h5 className="font-medium text-gray-700 dark:text-gray-200 mb-2">Question:</h5>
-                          <p className="text-gray-800 dark:text-white">{question?.text}</p>
-                        </div>
-                        
-                        {/* Options */}
-                        <div>
-                          <h5 className="font-medium text-gray-700 dark:text-gray-200 mb-2">Options:</h5>
-                          <div className="space-y-2">
-                            {question?.options?.map((option, optIndex) => {
-                              const isUserAnswer = evaluation.userAnswer === option.id;
-                              const isCorrectAnswer = question.correctAnswer === option.id;
-                              const letter = String.fromCharCode(65 + optIndex);
-                              
-                              return (
-                                <div 
-                                  key={option.id} 
-                                  className={`p-3 rounded-lg border ${
-                                    isUserAnswer && isCorrectAnswer
-                                      ? 'bg-green-50 dark:bg-gray-900 border-green-500'
+                    <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-4 text-sm">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                          Question
+                        </p>
+                        <p className="text-slate-900 dark:text-slate-100 whitespace-pre-line leading-relaxed">
+                          {question?.text}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                          Options
+                        </p>
+                        <div className="space-y-1.5">
+                          {question?.options?.map((option, optIndex) => {
+                            const isUserAnswer = evaluation.userAnswer === option.id;
+                            const isCorrectAnswer = question.correctAnswer === option.id;
+                            const letter = String.fromCharCode(65 + optIndex);
+
+                            return (
+                              <div
+                                key={option.id}
+                                className={`px-3 py-2.5 rounded-md border flex items-center gap-3 ${
+                                  isCorrectAnswer
+                                    ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800'
+                                    : isUserAnswer && !isCorrectAnswer
+                                    ? 'bg-red-50/80 dark:bg-red-950/40 border-red-300 dark:border-red-800'
+                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                                }`}
+                              >
+                                <span
+                                  className={`w-6 h-6 shrink-0 flex items-center justify-center rounded text-xs font-semibold ${
+                                    isCorrectAnswer
+                                      ? 'bg-emerald-600 text-white'
                                       : isUserAnswer && !isCorrectAnswer
-                                      ? 'bg-red-50 dark:bg-gray-900 border-red-200'
-                                      : isCorrectAnswer
-                                      ? 'bg-green-50 dark:bg-gray-900 border-green-500'
-                                      : 'bg-gray-50 dark:bg-gray-700 border-gray-200'
+                                      ? 'bg-red-600 text-white'
+                                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                                   }`}
                                 >
-                                  <div className="flex items-center space-x-3">
-                                    <div className={`w-6 h-6 flex items-center justify-center rounded ${
-                                      isUserAnswer && isCorrectAnswer
-                                        ? 'bg-green-50 dark:bg-gray-900 dark:text-white text-gray-950'
-                                        : isUserAnswer && !isCorrectAnswer
-                                        ? 'bg-red-300 text-white dark:text-gray-950'
-                                        : isCorrectAnswer
-                                        ? 'bg-green-300 dark:bg-green-900 dark:text-gray-950'
-                                        : 'bg-gray-200 text-gray-700 dark:text-gray-950'
-                                    }`}>
-                                      {letter}
-                                    </div>
-                                    <span className="text-gray-800 dark:text-white">{option.text}</span>
-                                    {isUserAnswer && (
-                                      <span className="ml-auto text-sm font-medium text-blue-700">
-                                        Your choice
-                                      </span>
-                                    )}
-                                    {isCorrectAnswer && !isUserAnswer && (
-                                      <span className="ml-auto text-sm font-medium text-green-600">
-                                        Correct answer
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                        
-                        {/* Explanation */}
-                        {question?.explanation && (
-                          <div>
-                            <h5 className="font-medium text-gray-700 dark:text-gray-200 mb-2">Explanation:</h5>
-                            <div className="p-3 bg-blue-50 dark:bg-gray-900 rounded-lg border border-blue-100">
-                              <p className="text-gray-800 dark:text-white">{question.explanation}</p>
-                            </div>
-                          </div>
-                        )}
-                        
-                        {/* Additional Info */}
-                        <div className="flex flex-wrap gap-2">
-                          {question?.category && (
-                            <span className="px-2 py-1 bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-200 rounded text-xs">
-                              Category: {question.category}
-                            </span>
-                          )}
-                          {question?.difficulty && (
-                            <span className={`px-2 py-1 rounded text-xs ${
-                              question.difficulty === 'easy' ? 'bg-green-100 text-green-700' :
-                              question.difficulty === 'moderate' ? 'bg-yellow-100 text-yellow-700' :
-                              'bg-red-100 text-red-700'
-                            }`}>
-                              Difficulty: {question.difficulty}
-                            </span>
-                          )}
-                          {question?.language && (
-                            <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs">
-                              Language: {question.language === 'filipino' ? 'Filipino' : 'English'}
-                            </span>
-                          )}
+                                  {letter}
+                                </span>
+                                <span className="flex-1 text-slate-800 dark:text-slate-100">
+                                  {option.text}
+                                </span>
+                                {isUserAnswer && (
+                                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0">
+                                    Your choice
+                                  </span>
+                                )}
+                                {isCorrectAnswer && !isUserAnswer && (
+                                  <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 shrink-0">
+                                    Correct
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
+
+                      {question?.explanation && (
+                        <div className="p-3.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-1">
+                            Explanation
+                          </p>
+                          <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                            {question.explanation}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -332,26 +344,21 @@ function ResultCard({ result }) {
         </div>
       )}
 
-      {/* Action Buttons */}
-      <div className="flex space-x-4">
+      {/* Bottom Actions */}
+      <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
         {hasEvaluations && (
           <button
-            onClick={() => {
-              // Toggle all questions
-              const allQuestions = result.evaluations.reduce((acc, evalItem, index) => {
-                acc[evalItem.questionId || index] = true;
-                return acc;
-              }, {});
-              setExpandedQuestions(allQuestions);
-            }}
-            className="flex-1 py-3 bg-linear-to-r from-blue-500 to-purple-500 text-white rounded-xl font-semibold hover:from-blue-600 hover:to-purple-600 transition-all shadow-md"
+            type="button"
+            onClick={toggleAllQuestions}
+            className="flex-1 py-2.5 px-4 bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
           >
-            Expand All Explanations
+            {allExpanded ? 'Collapse All Explanations' : 'Expand All Explanations'}
           </button>
         )}
         <button
-          onClick={() => window.location.href = '/'}
-          className="px-6 py-3 border-2 border-gray-300 text-gray-700 dark:text-gray-200 rounded-xl hover:bg-gray-50 transition-colors font-medium"
+          type="button"
+          onClick={() => (window.location.href = '/')}
+          className="px-5 py-2.5 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
         >
           Take Another Test
         </button>

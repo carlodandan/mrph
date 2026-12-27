@@ -1,102 +1,85 @@
 import { Link } from 'react-router-dom';
-import { ClipboardCheck, Users, Clock, TrendingUp } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 function ExamSelection() {
   const exams = [
     {
       id: 'professional',
       title: 'Professional Level',
-      description: 'For college graduates. 170 items, 3.5 hours duration.',
+      description: 'For college graduates. Covers Numerical, Analytical, Verbal, and General Information.',
       items: 170,
       duration: '3.5 hours',
-      difficulty: 'Advanced',
-      icon: <ClipboardCheck className="w-8 h-8" />,
-      color: 'from-blue-500 to-cyan-500',
-      bgColor: 'bg-blue-50 dark:bg-gray-900 dark:bg-gray-950'
+      difficulty: 'Advanced'
     },
     {
       id: 'subprofessional',
       title: 'Sub-Professional Level',
-      description: 'For non-college graduates. 165 items, 2.5 hours duration.',
+      description: 'For non-college graduates. Covers Numerical, Clerical, Verbal, and General Information.',
       items: 165,
       duration: '2.5 hours',
-      difficulty: 'Intermediate',
-      icon: <Users className="w-8 h-8" />,
-      color: 'from-green-500 to-emerald-500',
-      bgColor: 'bg-green-50 dark:bg-gray-900 dark:bg-gray-950'
+      difficulty: 'Intermediate'
     },
     {
       id: 'practice',
       title: 'Quick Practice',
-      description: '60-item practice test with questions from both Professional and Sub-Professional levels.',
+      description: 'Short 60-item mixed test combining both Professional and Sub-Professional coverage.',
       items: 60,
       duration: '30 mins',
-      difficulty: 'All Levels',
-      icon: <TrendingUp className="w-8 h-8" />,
-      color: 'from-purple-500 to-pink-500',
-      bgColor: 'bg-purple-50 dark:bg-gray-950'
+      difficulty: 'All Levels'
     }
   ];
 
   return (
-    <div className="py-8">
-      <div className="text-center mb-10">
-        <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-3">Choose Your Exam Type</h2>
-        <p className="text-gray-600 dark:text-gray-200 max-w-2xl mx-auto">
-          Select the Civil Service Exam level that matches your qualifications and goals
+    <section className="py-10">
+      <div className="mb-8">
+        <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-2">
+          Mock Examinations
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white mb-2">
+          Choose Your Exam Type
+        </h2>
+        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
+          Select the Civil Service Exam level that matches your qualifications and preparation goal.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+      <div className="grid md:grid-cols-3 gap-5">
         {exams.map((exam) => (
           <Link
             key={exam.id}
             to={`/exam/${exam.id}`}
-            className={`group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 ${exam.bgColor}`}
+            className="group flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-600 dark:hover:border-sky-500 rounded-xl p-6 transition-colors"
           >
-            <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            
-            <div className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className={`p-3 rounded-xl bg-linear-to-br ${exam.color} text-white`}>
-                  {exam.icon}
-                </div>
-                <span className="px-3 py-1 bg-white dark:bg-gray-950 rounded-full text-xs font-semibold text-gray-700 dark:text-gray-200 shadow-sm">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="inline-block px-2.5 py-0.5 text-xs font-medium rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                   {exam.difficulty}
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  {exam.items} items · {exam.duration}
                 </span>
               </div>
 
-              <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-2">{exam.title}</h3>
-              <p className="text-gray-600 dark:text-gray-200 mb-6">{exam.description}</p>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2 group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
+                {exam.title}
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                {exam.description}
+              </p>
+            </div>
 
-              <div className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-200">
-                <div className="flex items-center space-x-2">
-                  <ClipboardCheck className="w-4 h-4 text-gray-400" />
-                  <span>{exam.items} items</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Clock className="w-4 h-4 text-gray-400" />
-                  <span>{exam.duration}</span>
-                </div>
-              </div>
-
-              <div className="mt-6">
-                <button className="w-full py-3 bg-white dark:bg-gray-900 text-gray-950 dark:text-white font-semibold rounded-xl border-2 border-gray-200 group-hover:border-gray-500 group-hover:bg-gray-50 group-hover:dark:text-gray-950 transition-all">
-                  Start Exam
-                </button>
-              </div>
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-medium text-sky-700 dark:text-sky-400">
+              <span>Start Exam</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </div>
           </Link>
         ))}
       </div>
 
-      <div className="mt-10 text-center">
-        <div className="inline-flex items-center space-x-2 px-4 py-2 bg-white dark:bg-gray-950 rounded-full shadow-md">
-          <div className="w-2 h-2 bg-green-50 dark:bg-gray-900 rounded-full animate-pulse"></div>
-          <span className="text-sm text-gray-600 dark:text-gray-200">Some questions here are generated via AI (Gemini, Deepseek and ChatGPT), some are from social media groups and old reviewer from a review center. If you see inconsistency, please submit a report.</span>
-        </div>
-      </div>
-    </div>
+      <p className="mt-6 text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-3xl">
+        Note: Questions are compiled from AI-assisted items (Gemini, DeepSeek, ChatGPT), community groups, and older review materials. If you notice any inaccuracy or inconsistency, please submit a report.
+      </p>
+    </section>
   );
 }
 

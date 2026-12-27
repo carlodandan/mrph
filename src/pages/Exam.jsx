@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Clock, AlertCircle, BookOpen, CheckCircle } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import QuestionCard from '../components/QuestionCard';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { examService } from '../services/examService';
@@ -8,7 +8,7 @@ import { examService } from '../services/examService';
 function Exam() {
   const { type } = useParams();
   const navigate = useNavigate();
-  
+
   const [questions, setQuestions] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -19,11 +19,92 @@ function Exam() {
   const timerRef = useRef(null);
   const hasShownContinuePrompt = useRef(false);
 
-  // Reset Screen position
+  const updateCategoryProgress = (questionsList, currentAnswers) => {
+    const progress = {};
+
+    questionsList.forEach((q) => {
+      if (!progress[q.category]) {
+        progress[q.category] = { total: 0, answered: 0 };
+      }
+
+      progress[q.category].total++;
+
+      if (currentAnswers[q.id]) {
+        progress[q.category].answered++;
+      }
+    });
+
+    setCategoryProgress(progress);
+  };
+
+  const saveProgress = (
+    currentTime,
+    currentQuestions = questions,
+    currentAnswers = answers,
+    currentIndex = currentQuestion
+  ) => {
+    const progress = {
+      questions: currentQuestions,
+      answers: currentAnswers,
+      currentQuestion: currentIndex,
+      timeRemaining: currentTime,
+      examType: type,
+      timestamp: Date.now()
+    };
+
+    examService.saveProgress(type, progress);
+  };
+
+  const generateNewExam = async (isMounted = true) => {
+    if (!isMounted) return;
+
+    setIsLoading(true);
+
+    try {
+      await examService.initialize();
+
+      const examQuestions = await examService.generateExam(type);
+
+      if (examQuestions.length === 0) {
+        throw new Error(
+          'No questions were generated. Please check if JSON files exist and contain valid questions.'
+        );
+      }
+
+      if (isMounted) {
+        setQuestions(examQuestions);
+
+        updateCategoryProgress(examQuestions, {});
+
+        const timeLimit = examService.getAdaptedTimeLimit(type, examQuestions.length);
+        setTimeRemaining(timeLimit);
+
+        setExamConfig((prev) => ({
+          ...prev,
+          totalQuestions: examQuestions.length,
+          timeLimit
+        }));
+
+        saveProgress(timeLimit, examQuestions, {}, 0);
+      }
+    } catch (error) {
+      console.error('Failed to generate exam:', error);
+      alert(
+        `Failed to load exam questions: ${error.message}. Please check the console for details.`
+      );
+      if (isMounted) {
+        navigate('/');
+      }
+    } finally {
+      if (isMounted) {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  // Focus question card when ready
   useEffect(() => {
     if (!isLoading && questions.length > 0) {
-      
-      // Also focus on the first question card for accessibility
       const questionCard = document.querySelector('[data-question-card]');
       if (questionCard) {
         questionCard.focus({ preventScroll: true });
@@ -34,43 +115,48 @@ function Exam() {
   // Initialize exam
   useEffect(() => {
     let isMounted = true;
-    
+
     const initializeExam = async () => {
       if (hasShownContinuePrompt.current) return;
-      
+
       const savedProgress = examService.loadProgress(type);
-      
+
       if (savedProgress) {
         hasShownContinuePrompt.current = true;
-        
+
         const continueExam = window.confirm(
           'You have an exam in progress. Would you like to continue?'
         );
-        
+
         if (continueExam && isMounted) {
           setQuestions(savedProgress.questions || []);
           setAnswers(savedProgress.answers || {});
           setCurrentQuestion(savedProgress.currentQuestion || 0);
           setTimeRemaining(savedProgress.timeRemaining || 0);
-          
+
           let totalQuestions;
           let categories = [];
-          
+
           if (type === 'practice') {
-            totalQuestions = savedProgress.questions?.length || 60; // Practice has 60 items
+            totalQuestions = savedProgress.questions?.length || 60;
           } else {
             categories = examService.getExamCategories(type);
             totalQuestions = savedProgress.questions?.length || categories.length * 20;
           }
-          
+
           setExamConfig({
             totalQuestions,
-            timeLimit: savedProgress.timeRemaining || examService.getAdaptedTimeLimit(type, totalQuestions),
-            categories: type === 'practice' ? 6 : categories.length,
+            timeLimit:
+              savedProgress.timeRemaining ||
+              examService.getAdaptedTimeLimit(type, totalQuestions),
+            categories: type === 'practice' ? 6 : categories.length
           });
-          
-          updateCategoryProgress(savedProgress.questions || [], savedProgress.answers || {});
-          
+
+          updateCategoryProgress(
+            savedProgress.questions || [],
+            savedProgress.answers || {}
+          );
+
           setIsLoading(false);
           return;
         } else if (isMounted) {
@@ -81,24 +167,24 @@ function Exam() {
 
       let totalQuestions;
       let categoriesCount;
-      let categories = []; // Declare categories here
+      let categories = [];
 
       if (type === 'practice') {
         totalQuestions = 60;
         categoriesCount = 6;
       } else {
-        categories = examService.getExamCategories(type); // Define categories here
+        categories = examService.getExamCategories(type);
         totalQuestions = categories.reduce((sum, category) => {
           return sum + (category === 'General Information' ? 10 : 20);
         }, 0);
         categoriesCount = categories.length;
       }
-      
+
       if (isMounted) {
         setExamConfig({
           totalQuestions,
           timeLimit: examService.getAdaptedTimeLimit(type, totalQuestions),
-          categories: categoriesCount, // Use categoriesCount instead of categories.length
+          categories: categoriesCount
         });
       }
 
@@ -112,79 +198,44 @@ function Exam() {
     };
   }, [type]);
 
-  const generateNewExam = async (isMounted = true) => {
-    if (!isMounted) return;
-    
-    setIsLoading(true);
-    
-    try {
-      await examService.initialize();
-      
-      const examQuestions = await examService.generateExam(type);
-      
-      if (examQuestions.length === 0) {
-        throw new Error('No questions were generated. Please check if JSON files exist and contain valid questions.');
-      }
-      
-      if (isMounted) {
-        setQuestions(examQuestions);
-        
-        updateCategoryProgress(examQuestions, {});
-        
-        const timeLimit = examService.getAdaptedTimeLimit(type, examQuestions.length);
-        setTimeRemaining(timeLimit);
-        
-        setExamConfig(prev => ({
-          ...prev,
-          totalQuestions: examQuestions.length,
-          timeLimit
-        }));
-        
-        saveProgress(timeLimit, examQuestions);
-      }
-      
-    } catch (error) {
-      console.error('Failed to generate exam:', error);
-      alert(`Failed to load exam questions: ${error.message}. Please check the console for details.`);
-      if (isMounted) {
-        navigate('/');
-      }
-    } finally {
-      if (isMounted) {
-        setIsLoading(false);
-      }
+  const formatTime = (seconds) => {
+    const safeSeconds = Math.max(0, seconds);
+    const hours = Math.floor(safeSeconds / 3600);
+    const mins = Math.floor((safeSeconds % 3600) / 60);
+    const secs = safeSeconds % 60;
+
+    if (hours > 0) {
+      return `${hours}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     }
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const updateCategoryProgress = (questionsList, currentAnswers) => {
-    const progress = {};
-    
-    questionsList.forEach(q => {
-      if (!progress[q.category]) {
-        progress[q.category] = { total: 0, answered: 0 };
-      }
-      
-      progress[q.category].total++;
-      
-      if (currentAnswers[q.id]) {
-        progress[q.category].answered++;
-      }
-    });
-    
-    setCategoryProgress(progress);
-  };
+  const handleSubmitExam = () => {
+    if (questions.length === 0 || !examConfig) return;
 
-  const saveProgress = (currentTime, currentQuestions = questions) => {
-    const progress = {
-      questions: currentQuestions,
-      answers,
-      currentQuestion,
-      timeRemaining: currentTime,
+    examService.clearProgress(type);
+
+    const { score, total, percentage, evaluations } = examService.calculateScore(
+      questions,
+      answers
+    );
+    const categoryScores = examService.calculateCategoryScores(questions, answers);
+
+    const result = {
       examType: type,
-      timestamp: Date.now()
+      score,
+      totalQuestions: total,
+      percentage,
+      timeTaken: formatTime(examConfig.timeLimit - timeRemaining),
+      date: new Date().toISOString(),
+      categoryScores,
+      evaluations,
+      answersCount: Object.values(answers).filter(Boolean).length
     };
-    
-    examService.saveProgress(type, progress);
+
+    localStorage.setItem('lastExamResult', JSON.stringify(result));
+
+    navigate('/results');
   };
 
   // Timer management
@@ -192,13 +243,13 @@ function Exam() {
     if (timeRemaining <= 0 || questions.length === 0 || !examConfig) return;
 
     timerRef.current = setInterval(() => {
-      setTimeRemaining(prev => {
+      setTimeRemaining((prev) => {
         const newTime = prev - 1;
-        
+
         if (newTime % 30 === 0) {
           saveProgress(newTime);
         }
-        
+
         if (newTime <= 0) {
           clearInterval(timerRef.current);
           handleSubmitExam();
@@ -211,71 +262,31 @@ function Exam() {
     return () => clearInterval(timerRef.current);
   }, [timeRemaining, questions, examConfig]);
 
-  const formatTime = (seconds) => {
-    const hours = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    
-    if (hours > 0) {
-      return `${hours}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
   const handleAnswer = (questionId, answerId) => {
     const newAnswers = {
       ...answers,
       [questionId]: answerId
     };
-    
+
     setAnswers(newAnswers);
     updateCategoryProgress(questions, newAnswers);
-    saveProgress(timeRemaining);
+    saveProgress(timeRemaining, questions, newAnswers, currentQuestion);
   };
 
   const handleNextQuestion = () => {
     if (currentQuestion < questions.length - 1) {
-      setCurrentQuestion(prev => {
-        const newValue = prev + 1;
-        saveProgress(timeRemaining);
-        return newValue;
-      });
+      const nextIndex = currentQuestion + 1;
+      setCurrentQuestion(nextIndex);
+      saveProgress(timeRemaining, questions, answers, nextIndex);
     }
   };
 
   const handlePrevQuestion = () => {
     if (currentQuestion > 0) {
-      setCurrentQuestion(prev => {
-        const newValue = prev - 1;
-        saveProgress(timeRemaining);
-        return newValue;
-      });
+      const prevIndex = currentQuestion - 1;
+      setCurrentQuestion(prevIndex);
+      saveProgress(timeRemaining, questions, answers, prevIndex);
     }
-  };
-
-  const handleSubmitExam = () => {
-    if (questions.length === 0 || !examConfig) return;
-
-    examService.clearProgress(type);
-    
-    const { score, total, percentage, evaluations } = examService.calculateScore(questions, answers);
-    const categoryScores = examService.calculateCategoryScores(questions, answers);
-
-    const result = {
-      examType: type,
-      score,
-      totalQuestions: total,
-      percentage,
-      timeTaken: formatTime(examConfig.timeLimit - timeRemaining),
-      date: new Date().toISOString(),
-      categoryScores,
-      evaluations,
-      answersCount: Object.keys(answers).length
-    };
-
-    localStorage.setItem('lastExamResult', JSON.stringify(result));
-    
-    navigate('/results');
   };
 
   const getCurrentCategory = () => {
@@ -284,7 +295,7 @@ function Exam() {
   };
 
   const getAnsweredCount = () => {
-    return Object.keys(answers).length;
+    return Object.values(answers).filter(Boolean).length;
   };
 
   if (isLoading) {
@@ -293,21 +304,26 @@ function Exam() {
 
   if (questions.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-4 text-center">
-        <div className="max-w-md mx-auto bg-white dark:bg-gray-950 rounded-2xl shadow-lg p-8">
-          <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">No Questions Available</h2>
-          <p className="text-gray-600 dark:text-gray-200 mb-6">
+      <main className="max-w-md mx-auto px-4 py-16 text-center">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
+          <p className="text-xs font-semibold uppercase tracking-wider text-red-600 dark:text-red-400 mb-2">
+            Error
+          </p>
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+            No Questions Available
+          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
             Failed to load exam questions. Please try again.
           </p>
           <button
+            type="button"
             onClick={() => navigate('/')}
-            className="px-6 py-3 bg-linear-to-r from-blue-500 to-purple-500 text-white rounded-xl font-semibold hover:from-blue-600 hover:to-purple-600 transition-all"
+            className="px-5 py-2.5 bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
           >
             Return to Home
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -319,43 +335,58 @@ function Exam() {
     return <LoadingSpinner message="Loading exam configuration..." />;
   }
 
-  return (
-    <div className="container mx-auto px-4 py-4 max-w-6xl">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center space-x-4">
-            <button
-              onClick={() => navigate('/')}
-              className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 dark:text-white font-medium"
-            >
-              <ArrowLeft className="w-5 h-5" />
-              <span>Back to Home</span>
-            </button>
-            
-            <div className="px-4 py-2 bg-linear-to-r from-blue-500 to-purple-500 text-white rounded-xl">
-              <span className="text-sm font-medium">
-                {type === 'professional' ? 'Professional Level' : 
-                type === 'subprofessional' ? 'Sub-Professional Level' : 'Practice Level'}
-              </span>
-            </div>
-          </div>
+  const timeUsedPercent = Math.min(
+    100,
+    Math.max(0, ((examConfig.timeLimit - timeRemaining) / examConfig.timeLimit) * 100)
+  );
+  const answeredPercent = Math.round((answeredCount / questions.length) * 100);
+  const isLowTime = timeRemaining < 300;
 
-          {/* Timer */}
-          <div className={`flex items-center space-x-2 px-4 py-3 rounded-xl ${
-            timeRemaining < 300 ? 'bg-red-100' : 'bg-blue-100'
-          }`}>
-            <Clock className={`w-5 h-5 ${timeRemaining < 300 ? 'text-red-600' : 'text-blue-600'}`} />
-            <span className={`text-lg font-bold ${timeRemaining < 300 ? 'text-red-600' : 'text-blue-600'}`}>
-              {formatTime(timeRemaining)}
-            </span>
-          </div>
+  return (
+    <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      {/* Top Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to Home</span>
+          </button>
+
+          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+            /
+          </span>
+
+          <span className="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+            {type === 'professional'
+              ? 'Professional Level'
+              : type === 'subprofessional'
+              ? 'Sub-Professional Level'
+              : 'Quick Practice'}
+          </span>
+        </div>
+
+        {/* Timer */}
+        <div
+          className={`inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-lg border tabular-nums ${
+            isLowTime
+              ? 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-900 dark:text-red-300'
+              : 'bg-white border-slate-200 text-slate-900 dark:bg-slate-900 dark:border-slate-800 dark:text-white'
+          }`}
+        >
+          <span className="text-xs font-medium uppercase tracking-wider opacity-70">
+            Time Left
+          </span>
+          <span className="text-base font-semibold">{formatTime(timeRemaining)}</span>
         </div>
       </div>
 
-      {/* Main Content - Questions on left, Progress on right */}
+      {/* Main Content */}
       <div className="flex flex-col lg:flex-row gap-6 mb-6">
-        {/* Left Column - Questions */}
+        {/* Left Column - Question Card */}
         <div className="lg:w-2/3">
           <QuestionCard
             question={currentQ}
@@ -368,105 +399,108 @@ function Exam() {
           />
         </div>
 
-        {/* Right Column - Exam Progress */}
-        <div className="lg:w-1/3">
-        {/* Navigation and Submit Buttons - MOVED HERE */}
-          <div className="bg-white dark:bg-gray-950 rounded-xl shadow-lg p-6 mb-6">
-            <div className="flex flex-col space-y-4">
-              {/* Navigation Buttons */}
-              <div className="flex space-x-4">
-                <button
-                  onClick={handlePrevQuestion}
-                  disabled={currentQuestion === 0}
-                  className={`flex-1 px-4 py-3 rounded-xl font-medium ${
-                    currentQuestion === 0
-                      ? 'bg-gray-100 dark:bg-gray-950 text-gray-400 cursor-not-allowed'
-                      : 'bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-200 hover:bg-gray-200'
-                  }`}
-                >
-                  Previous Question
-                </button>
-
-                <button
-                  onClick={handleNextQuestion}
-                  disabled={currentQuestion === questions.length - 1}
-                  className={`flex-1 px-4 py-3 rounded-xl font-medium ${
-                    currentQuestion === questions.length - 1
-                      ? 'bg-gray-100 dark:bg-gray-950 text-gray-400 cursor-not-allowed'
-                      : 'bg-linear-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600'
-                  }`}
-                >
-                  Next Question
-                </button>
-              </div>
-
-              {/* Submit Button */}
+        {/* Right Column - Controls & Progress */}
+        <div className="lg:w-1/3 space-y-5">
+          {/* Navigation & Submit */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
-                onClick={() => {
-                  if (window.confirm('Are you sure you want to submit the exam?')) {
-                    handleSubmitExam();
-                  }
-                }}
-                className="w-full px-6 py-3 bg-linear-to-r from-green-500 to-emerald-500 text-white rounded-xl font-semibold hover:from-green-600 hover:to-emerald-600 transition-all shadow-lg"
+                type="button"
+                onClick={handlePrevQuestion}
+                disabled={currentQuestion === 0}
+                className={`px-3.5 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
+                  currentQuestion === 0
+                    ? 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed'
+                    : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'
+                }`}
               >
-                Submit Exam
+                Previous
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNextQuestion}
+                disabled={currentQuestion === questions.length - 1}
+                className={`px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  currentQuestion === questions.length - 1
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed'
+                    : 'bg-sky-700 hover:bg-sky-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white cursor-pointer'
+                }`}
+              >
+                Next
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm('Are you sure you want to submit the exam?')) {
+                  handleSubmitExam();
+                }
+              }}
+              className="w-full px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
+            >
+              Submit Exam
+            </button>
           </div>
-          <div className="bg-white dark:bg-gray-950 rounded-xl shadow-lg p-6">
-            <h3 className="font-bold text-gray-800 dark:text-white mb-4 flex items-center">
-              <BookOpen className="w-5 h-5 mr-2 text-blue-600" />
+
+          {/* Exam Progress */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Exam Progress
             </h3>
-            
-            <div className="space-y-6">
+
+            <div className="space-y-4">
               <div>
-                <div className="flex justify-between text-sm text-gray-600 dark:text-gray-200 mb-1">
+                <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300 mb-1.5 tabular-nums">
                   <span>Questions Answered</span>
-                  <span>{answeredCount}/{questions.length}</span>
+                  <span className="font-medium">
+                    {answeredCount}/{questions.length}
+                  </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-green-50 dark:bg-gray-900 h-2 rounded-full transition-all"
-                    style={{ width: `${(answeredCount / questions.length) * 100}%` }}
-                  ></div>
+                <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className="bg-emerald-600 dark:bg-emerald-500 h-1.5 rounded-full transition-all duration-300"
+                    style={{ width: `${answeredPercent}%` }}
+                  />
                 </div>
               </div>
 
               <div>
-                <div className="flex justify-between text-sm text-gray-600 dark:text-gray-200 mb-1">
+                <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300 mb-1.5 tabular-nums">
                   <span>Time Used</span>
-                  <span>{formatTime(examConfig.timeLimit - timeRemaining)}</span>
+                  <span className="font-medium">
+                    {formatTime(examConfig.timeLimit - timeRemaining)}
+                  </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-purple-500 h-2 rounded-full transition-all"
-                    style={{ width: `${((examConfig.timeLimit - timeRemaining) / examConfig.timeLimit) * 100}%` }}
-                  ></div>
-                </div>
-              </div>
-
-              {/* Current Category */}
-              <div className="pt-4 border-t border-gray-100">
-                <p className="text-sm text-gray-600 dark:text-gray-200 mb-1">Current Category</p>
-                <div className="px-3 py-2 bg-blue-50 dark:bg-gray-900 rounded-lg">
-                  <span className="font-medium text-blue-700">{getCurrentCategory()}</span>
+                <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className="bg-slate-700 dark:bg-slate-400 h-1.5 rounded-full transition-all duration-300"
+                    style={{ width: `${timeUsedPercent}%` }}
+                  />
                 </div>
               </div>
+            </div>
 
-              {/* Quick Stats */}
-              <div className="pt-4 border-t border-gray-100">
-                <p className="text-sm text-gray-600 dark:text-gray-200 mb-2">Quick Stats</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-gray-50 dark:bg-gray-900 p-3 rounded-lg">
-                    <div className="text-2xl font-bold text-blue-600">{answeredCount}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-100">Answered</div>
-                  </div>
-                  <div className="bg-gray-50 dark:bg-gray-900 p-3 rounded-lg">
-                    <div className="text-2xl font-bold text-gray-600 dark:text-gray-200">{questions.length - answeredCount}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-100">Remaining</div>
-                  </div>
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Current Category</p>
+              <p className="text-sm font-medium text-slate-900 dark:text-white">
+                {getCurrentCategory()}
+              </p>
+            </div>
+
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <div className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums">
+                  {answeredCount}
                 </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">Answered</div>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <div className="text-xl font-semibold text-slate-900 dark:text-white tabular-nums">
+                  {questions.length - answeredCount}
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">Remaining</div>
               </div>
             </div>
           </div>
@@ -474,103 +508,103 @@ function Exam() {
       </div>
 
       {/* Question Navigator */}
-      <div className="mb-8 bg-white dark:bg-gray-950 rounded-xl shadow-lg p-6">
-        <h4 className="font-bold text-gray-800 dark:text-white mb-4">Question Navigator</h4>
-        <div className="grid grid-cols-10 gap-2">
+      <section className="mb-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Question Navigator
+          </h4>
+          <div className="flex flex-wrap gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-sky-700 dark:bg-sky-500" />
+              Current
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-emerald-100 border border-emerald-400 dark:bg-emerald-950 dark:border-emerald-700" />
+              Answered
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-xs bg-slate-100 border border-slate-300 dark:bg-slate-800 dark:border-slate-700" />
+              Unanswered
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5">
           {questions.map((q, index) => {
-            const isAnswered = answers[q.id];
-            
+            const isAnswered = Boolean(answers[q.id]);
+            const isCurrent = index === currentQuestion;
+
             return (
               <button
                 key={q.id}
+                type="button"
                 onClick={() => {
                   setCurrentQuestion(index);
-                  saveProgress(timeRemaining);
+                  saveProgress(timeRemaining, questions, answers, index);
                 }}
-                className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-medium transition-all relative ${
-                  index === currentQuestion
-                    ? 'bg-blue-50 dark:bg-gray-600 text-gray-800 dark:text-gray-200 ring-2 ring-blue-300'
+                className={`h-9 rounded-md text-xs font-medium tabular-nums transition-colors cursor-pointer ${
+                  isCurrent
+                    ? 'bg-sky-700 dark:bg-sky-500 text-white dark:text-slate-950 font-semibold'
                     : isAnswered
-                    ? 'bg-green-100 dark:bg-green-950 text-green-700 dark:text-white border border-green-300'
-                    : 'bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-200 hover:bg-gray-200'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-950'
+                    : 'bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
                 title={`Q${index + 1}: ${q.category}${isAnswered ? ' (Answered)' : ''}`}
               >
                 {index + 1}
-                {isAnswered && (
-                  <span className="absolute -top-1 -right-1">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
-                  </span>
-                )}
               </button>
             );
           })}
         </div>
-        
-        <div className="flex flex-wrap gap-4 mt-4 text-sm">
-          <div className="flex items-center">
-            <div className="w-3 h-3 bg-blue-50 dark:bg-gray-900 rounded mr-2"></div>
-            <span className="text-gray-600 dark:text-gray-200">Current</span>
-          </div>
-          <div className="flex items-center">
-            <div className="w-3 h-3 bg-green-100 border border-green-500 rounded mr-2"></div>
-            <span className="text-gray-600 dark:text-gray-200">Answered</span>
-          </div>
-          <div className="flex items-center">
-            <div className="w-3 h-3 bg-gray-100 dark:bg-gray-950 border border-gray-400 rounded mr-2"></div>
-            <span className="text-gray-600 dark:text-gray-200">Not Answered</span>
-          </div>
-        </div>
-      </div>
+      </section>
 
       {/* Category Progress */}
-      <div className="mb-8 bg-white dark:bg-gray-950 rounded-xl shadow-lg p-6">
-        <h4 className="font-bold text-gray-800 dark:text-white mb-4">Category Progress</h4>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="mb-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+          Category Progress
+        </h4>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {Object.entries(categoryProgress).map(([category, stats]) => {
             const percentage = Math.round((stats.answered / stats.total) * 100);
-            
+
             return (
-              <div key={category} className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-medium text-gray-700 dark:text-gray-200 text-sm">{category}</span>
-                  <span className="text-xs text-gray-500 dark:text-gray-100">
+              <div
+                key={category}
+                className="p-3.5 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg"
+              >
+                <div className="flex justify-between items-center gap-2 mb-2">
+                  <span className="font-medium text-slate-800 dark:text-slate-200 text-xs truncate">
+                    {category}
+                  </span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                     {stats.answered}/{stats.total}
                   </span>
                 </div>
-                
-                <div className="space-y-2">
-                  <div>
-                    <div className="text-xs text-gray-500 dark:text-gray-100 mb-1">Answered</div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div 
-                        className="bg-blue-50 dark:bg-gray-900 h-2 rounded-full"
-                        style={{ width: `${percentage}%` }}
-                      ></div>
-                    </div>
-                  </div>
+                <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className="bg-sky-700 dark:bg-sky-500 h-1.5 rounded-full transition-all duration-300"
+                    style={{ width: `${percentage}%` }}
+                  />
                 </div>
               </div>
             );
           })}
         </div>
-      </div>
+      </section>
 
-      {/* Instructions */}
-      <div className="p-4 bg-blue-50 dark:bg-gray-900 rounded-xl border border-blue-100">
-        <div className="flex items-center space-x-2 text-blue-800 mb-2">
-          <AlertCircle className="w-5 h-5" />
-          <span className="font-medium">CSC Exam Guidelines:</span>
-        </div>
-        <ul className="text-blue-700 text-sm space-y-1">
-          <li>• Read each question carefully before answering</li>
-          <li>• Manage your time wisely across all categories</li>
-          <li>• Answer all questions - there's no penalty for wrong answers</li>
-          <li>• Review your answers before submitting</li>
-          <li>• You can change answers anytime before submission</li>
+      {/* Guidelines */}
+      <section className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+          Exam Guidelines
+        </h4>
+        <ul className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm space-y-1 list-disc pl-5">
+          <li>Read each question carefully before selecting an option.</li>
+          <li>Manage your time evenly across all categories.</li>
+          <li>There is no penalty for wrong answers—try to answer every item.</li>
+          <li>You can return to and change any answer before submitting.</li>
         </ul>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 

@@ -1,41 +1,49 @@
-import { Link } from 'react-router-dom';
-import { BookOpen, Trophy } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import ThemeToggle from './ThemeToggle';
 
 function Header() {
-  return (
-    <header className="bg-white dark:bg-gray-950 shadow-md sticky top-0 z-50">
-      <div className="container mx-auto px-4 py-3">
-        <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center space-x-2 group">
-            <BookOpen className="w-8 h-8 text-blue-600 group-hover:text-blue-700 transition-colors" />
-            <div>
-              <h1 className="text-sm md:text-sm font-bold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                Mock Reviewer PH
-              </h1>
-              <p className="text-xs text-gray-500 dark:text-gray-100">Your Go-To Reviewer</p>
-            </div>
-          </Link>
+  const { pathname } = useLocation();
 
-          <nav className="flex items-center space-x-4">
-            <Link 
-              to="/" 
-              className="flex items-center space-x-1 py-2 rounded-lg hover:bg-blue-100 hover:dark:bg-gray-800 dark:bg-gray-950 transition-colors text-gray-700 dark:text-gray-200 hover:text-blue-600 md:text-sm"
-            >
-              <BookOpen className="w-4 h-4" />
-              <span>Home</span>
-            </Link>
-            
-            <Link 
-              to="/results" 
-              className="flex items-center space-x-1 py-2 rounded-lg hhover:bg-blue-100 hover:dark:bg-gray-800 dark:bg-gray-950 transition-colors text-gray-700 dark:text-gray-200 hover:text-blue-600 md:text-sm"
-            >
-              <Trophy className="w-4 h-4" />
-              <span>Results</span>
-            </Link>
+  const navLinkClass = (isActive) =>
+    `px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+      isActive
+        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/70'
+    }`;
+
+  return (
+    <header className="bg-white/95 dark:bg-slate-950/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-2.5 group">
+          <img
+            src="/logo/mrph-circle.png"
+            alt="Mock Reviewer PH logo"
+            className="w-8 h-8 rounded-full object-cover"
+          />
+          <div className="leading-tight">
+            <span className="block text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
+              Mock Reviewer PH
+            </span>
+            <span className="block text-xs text-slate-500 dark:text-slate-400">
+              Civil Service Exam Reviewer
+            </span>
+          </div>
+        </Link>
+
+        <nav className="flex items-center gap-1 sm:gap-2" aria-label="Main navigation">
+          <Link to="/" className={navLinkClass(pathname === '/')}>
+            Home
+          </Link>
+          <Link to="/tutorial" className={navLinkClass(pathname === '/tutorial')}>
+            Tutorials
+          </Link>
+          <Link to="/results" className={navLinkClass(pathname === '/results')}>
+            Results
+          </Link>
+          <div className="ml-1 pl-2 border-l border-slate-200 dark:border-slate-800">
             <ThemeToggle />
-          </nav>
-        </div>
+          </div>
+        </nav>
       </div>
     </header>
   );
