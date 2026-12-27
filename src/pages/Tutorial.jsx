@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ArtPlayer from '../components/ArtPlayer';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 const VIDEO_LIST = [
   {
@@ -63,6 +64,15 @@ const VIDEO_LIST = [
 function Tutorial() {
   const [selectedVideo, setSelectedVideo] = useState(VIDEO_LIST[0]);
 
+  usePageSEO({
+    title: 'Civil Service Exam Video Tutorials — Mock Reviewer PH',
+    description:
+      'Watch walkthrough video tutorials for the CSE Professional, Sub-Professional, and Quick Practice mock exam modes on Mock Reviewer PH.',
+    keywords:
+      'Civil Service Exam tutorial, CSE mock exam walkthrough, how to use Mock Reviewer PH, CSC exam preparation guide',
+    canonicalPath: '/tutorial'
+  });
+
   const handleVideoSelect = (video) => {
     setSelectedVideo(video);
     if (window.innerWidth < 768) {
@@ -83,7 +93,7 @@ function Tutorial() {
         </Link>
 
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white mb-1">
-          Video Tutorials
+          Civil Service Exam Video Tutorials
         </h1>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
           Short walkthroughs showing how to navigate each mock exam mode.

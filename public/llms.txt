@@ -1,0 +1,21 @@
+# Mock Reviewer PH
+
+> Free, privacy-first Philippine Civil Service Examination (CSE) mock exam and online reviewer for Professional, Sub-Professional, and Quick Practice levels.
+
+## Overview
+
+Mock Reviewer PH (https://mrph.pages.dev/) is an open-source web application that helps examinees prepare for the Philippine Civil Service Commission (CSC) Career Service Examination (CSE) — Pen and Paper Test (PPT). All exam progress and results are stored locally in the browser with no account required.
+
+## Exam Modes
+
+- [Home & Exam Selection](https://mrph.pages.dev/): Overview of the Civil Service Examination, study tips, eligibility requirements, and exam launcher.
+- [Professional Level Mock Exam](https://mrph.pages.dev/exam/professional): 170-item, 3.5-hour timed simulation covering Numerical Ability, Analytical Ability, Verbal Ability, General Information, Philippine Constitution, RA 6713, Peace and Human Rights, and Environmental Management.
+- [Sub-Professional Level Mock Exam](https://mrph.pages.dev/exam/subprofessional): 165-item, 2.5-hour timed simulation covering Numerical Ability, Clerical Ability, Verbal Ability, and General Information topics.
+- [Quick Practice Test](https://mrph.pages.dev/exam/practice): 60-item, 30-minute mixed practice exam combining Professional and Sub-Professional coverage.
+- [Video Tutorials](https://mrph.pages.dev/tutorial): Walkthrough guides for navigating each exam mode.
+
+## Legal & Source
+
+- [Privacy Policy](https://mrph.pages.dev/privacy)
+- [Terms of Use](https://mrph.pages.dev/terms)
+- [GitHub Repository](https://github.com/carlodandan/mrph)

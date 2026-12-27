@@ -1,0 +1,3 @@
+# Redirect legacy plural tutorial URL to canonical /tutorial
+/tutorials /tutorial 301
+/tutorials/ /tutorial 301

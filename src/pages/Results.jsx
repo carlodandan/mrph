@@ -3,12 +3,21 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ResultCard from '../components/ResultCard';
 import LoadingSpinner from '../components/LoadingSpinner';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 function Results() {
   const navigate = useNavigate();
   const [result, setResult] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+
+  usePageSEO({
+    title: 'Exam Results — Mock Reviewer PH',
+    description:
+      'Review your Philippine Civil Service Exam mock test score, category performance breakdown, and detailed question explanations.',
+    canonicalPath: '/results',
+    robots: 'noindex, follow'
+  });
 
   useEffect(() => {
     const savedResult = localStorage.getItem('lastExamResult');
@@ -241,9 +250,9 @@ function Results() {
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
             Results
           </p>
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
             No Results Yet
-          </h2>
+          </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
             You haven&apos;t completed a mock exam yet. Choose an exam level to begin.
           </p>
@@ -270,14 +279,22 @@ function Results() {
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
       {/* Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>Back to Home</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to Home</span>
+          </button>
+          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+            /
+          </span>
+          <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+            Exam Results
+          </h1>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button

@@ -1,7 +1,16 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 const PrivacyPolicy = () => {
+  usePageSEO({
+    title: 'Privacy Policy — Mock Reviewer PH',
+    description:
+      'Read the Mock Reviewer PH privacy policy. No accounts, no tracking cookies, and all Civil Service Exam review data stays locally in your browser.',
+    keywords: 'Mock Reviewer PH privacy policy, local storage exam reviewer, no tracking CSE reviewer',
+    canonicalPath: '/privacy'
+  });
+
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <Link

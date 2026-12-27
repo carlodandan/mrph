@@ -16,24 +16,40 @@ export default defineConfig({
           '**/*.{js,jsx,css,html,ico,png,jpg,jpeg,webp,svg,woff,woff2,ttf,eot,xml,txt}']
       }
     }),
-    Sitemap({ 
-      hostname: 'https://mrph.pages.dev/',
+    Sitemap({
+      hostname: 'https://mrph.pages.dev',
       dynamicRoutes: [
-        '/#exams',
         '/exam/professional',
         '/exam/subprofessional',
         '/exam/practice',
-        '/results',
-        '/tutorials',
+        '/tutorial',
         '/privacy',
         '/terms'
       ],
+      changefreq: {
+        '/': 'weekly',
+        '/exam/professional': 'weekly',
+        '/exam/subprofessional': 'weekly',
+        '/exam/practice': 'weekly',
+        '/tutorial': 'monthly',
+        '/privacy': 'yearly',
+        '/terms': 'yearly'
+      },
+      priority: {
+        '/': 1.0,
+        '/exam/professional': 0.9,
+        '/exam/subprofessional': 0.9,
+        '/exam/practice': 0.8,
+        '/tutorial': 0.7,
+        '/privacy': 0.3,
+        '/terms': 0.3
+      },
       readable: true,
       robots: [
         {
           userAgent: '*',
           allow: '/',
-          crawlDelay: 2,
+          disallow: ['/results'],
         },
       ]
     }),

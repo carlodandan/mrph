@@ -1,7 +1,16 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 const TermsOfUse = () => {
+  usePageSEO({
+    title: 'Terms of Use — Mock Reviewer PH',
+    description:
+      'Review the Terms of Use and educational disclaimer for Mock Reviewer PH, an unofficial Philippine Civil Service Examination practice platform.',
+    keywords: 'Mock Reviewer PH terms of use, CSE reviewer disclaimer, unofficial Civil Service mock exam',
+    canonicalPath: '/terms'
+  });
+
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <Link

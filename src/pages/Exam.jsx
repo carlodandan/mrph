@@ -4,10 +4,46 @@ import { ArrowLeft } from 'lucide-react';
 import QuestionCard from '../components/QuestionCard';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { examService } from '../services/examService';
+import { usePageSEO } from '../hooks/usePageSEO';
+
+const EXAM_SEO_META = {
+  professional: {
+    title: 'CSE Professional Level Mock Exam (170 Items) — Mock Reviewer PH',
+    description:
+      'Take a free 170-item, 3.5-hour Philippine Civil Service Exam Professional Level mock test covering Numerical, Analytical, Verbal Ability, Philippine Constitution, and RA 6713.',
+    keywords:
+      'CSE Professional mock exam, Civil Service Professional reviewer, 170 items CSE practice test, analytical ability CSE, numerical ability CSE, verbal ability CSE',
+    heading: 'Civil Service Exam — Professional Level'
+  },
+  subprofessional: {
+    title: 'CSE Sub-Professional Level Mock Exam (165 Items) — Mock Reviewer PH',
+    description:
+      'Take a free 165-item, 2.5-hour Philippine Civil Service Exam Sub-Professional Level mock test covering Numerical, Clerical, Verbal Ability, and General Information.',
+    keywords:
+      'CSE Sub-Professional mock exam, Civil Service Sub-Professional reviewer, 165 items CSE practice test, clerical ability CSE, spelling filing CSE',
+    heading: 'Civil Service Exam — Sub-Professional Level'
+  },
+  practice: {
+    title: 'CSE Quick Practice Mock Test (60 Items) — Mock Reviewer PH',
+    description:
+      'Take a free 60-item, 30-minute Civil Service Exam quick practice test combining Professional and Sub-Professional questions with instant explanations.',
+    keywords:
+      'CSE quick practice test, Civil Service 60 item quiz, free CSC practice exam, mixed CSE reviewer Philippines',
+    heading: 'Civil Service Exam — Quick Practice Test'
+  }
+};
 
 function Exam() {
   const { type } = useParams();
   const navigate = useNavigate();
+
+  const seoMeta = EXAM_SEO_META[type] || EXAM_SEO_META.practice;
+  usePageSEO({
+    title: seoMeta.title,
+    description: seoMeta.description,
+    keywords: seoMeta.keywords,
+    canonicalPath: `/exam/${type || 'practice'}`
+  });
 
   const [questions, setQuestions] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -360,13 +396,9 @@ function Exam() {
             /
           </span>
 
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
-            {type === 'professional'
-              ? 'Professional Level'
-              : type === 'subprofessional'
-              ? 'Sub-Professional Level'
-              : 'Quick Practice'}
-          </span>
+          <h1 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+            {seoMeta.heading}
+          </h1>
         </div>
 
         {/* Timer */}

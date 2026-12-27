@@ -2,9 +2,19 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import ExamSelection from '../components/ExamSelection';
+import { usePageSEO } from '../hooks/usePageSEO';
 
 function Home() {
   const [activeTab, setActiveTab] = useState('about');
+
+  usePageSEO({
+    title: 'Mock Reviewer PH — Free Civil Service Exam (CSE) Mock Tests',
+    description:
+      'Free Philippine Civil Service Exam (CSE) mock reviewer for Professional and Sub-Professional levels. Practice with timed tests, category scores, and answer explanations.',
+    keywords:
+      'Civil Service Exam reviewer, Philippine Civil Service Exam mock test, CSE Professional reviewer, CSE Sub-Professional reviewer, CSC exam practice test, free civil service reviewer Philippines, RA 6713 reviewer, Philippine Constitution quiz, numerical ability CSE, verbal ability CSE, analytical ability CSE, clerical ability CSE, Mock Reviewer PH',
+    canonicalPath: '/'
+  });
 
   const features = [
     {
@@ -58,7 +68,7 @@ function Home() {
           </p>
 
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-4 leading-tight">
-            Prepare for the Civil Service Exam with focused mock tests.
+            Philippine Civil Service Exam Mock Reviewer
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-8">

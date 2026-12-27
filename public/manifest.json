@@ -1,13 +1,13 @@
 {
-"name": "Mock Reviewer PH",
+"name": "Mock Reviewer PH - Civil Service Exam Reviewer",
 "short_name": "MRPH",
 "start_url": "/",
 "display": "standalone",
-"description": "Web application for review PH-related examinations.",
-"lang": "en",
+"description": "Free Philippine Civil Service Exam (CSE) mock reviewer for Professional and Sub-Professional levels with timed tests, category scoring, and answer explanations.",
+"lang": "en-PH",
 "dir": "auto",
-"theme_color": "#1740e8",
-"background_color": "#fff",
+"theme_color": "#0369a1",
+"background_color": "#f8fafc",
 "orientation": "any",
 "icons": [
     {
